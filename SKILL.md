@@ -21,7 +21,7 @@ PrismGrid (https://prismgridapi.com) is a unified model gateway: one account, 16
 2. **Never print, log, or commit a full API key.** Read it from `PRISMGRID_API_KEY`. The script masks keys automatically; keep it that way in your own output. Never write keys into files, configs you commit, or chat transcripts.
 3. **Verify with a real request before claiming success.** `doctor --model <id>` sends one minimal billable request (max_tokens=64). Tell the user it is billable. Only report "connected/works" after doctor prints PASS. A network failure is NOT proof the key is invalid.
 4. **Respect tier binding.** On "no available channel" / model-not-found, check the token's tier (`models --tier <name>`) before touching code. Do not "fix" it by retrying or switching base URLs.
-5. **Prices:** catalog prices are official base prices in USD per 1M tokens; what the user pays = base × their tier's multiplier (`group_ratio` in the catalog). Console logs are authoritative for actual charges. Never quote snapshot prices as current without saying they may be stale.
+5. **Prices:** catalog prices are official base prices per 1M tokens, shown in the console's nominal "$" unit. **The actual charge is the same number in CNY (元), 1:1 — no FX conversion** ($10.00 shown = 10 元 paid). What the user pays = base × their tier's multiplier (`group_ratio` in the catalog). Console logs are authoritative for actual charges. Never quote snapshot prices as current without saying they may be stale.
 6. **Degrade gracefully on network errors.** The script retries, falls back to PowerShell on Windows, and can use `--offline` / `--catalog <path>`. If you fall back to a snapshot, say so explicitly.
 
 ## Commands

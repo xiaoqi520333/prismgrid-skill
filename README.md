@@ -81,9 +81,10 @@ Global flags: `--lang zh|en` (default `en`), `--base-url`, `--timeout`, `--catal
 Real output of `models --limit 5` (abridged):
 
 ```text
-PrismGrid model catalog - source: live GET /api/pricing (urllib, 974 ms)
-57 models, 16 tiers. Prices in USD per 1M tokens.
-base = official list price; you pay base x your tier's multiplier (a token is bound to one tier).
+PrismGrid model catalog - source: live GET /api/pricing (urllib, 1071 ms)
+57 models, 16 tiers. Prices per 1M tokens in console "$" units.
+Note: "$" is the console's nominal display unit; the actual charge is the same number in CNY (元), 1:1, no FX conversion ($10.00 shown = 10 元 paid).
+base = official list price; you pay base x your tier's multiplier (a token is bound to one tier). * = time-based peak/off-peak pricing.
 
 MODEL                             PROTOCOLS           BASE IN/OUT         FROM (cheapest tier)
 claude-fable-5                    anthropic,openai    $10.00 / $50.00     $5.00 / $25.00 (Claude-专业版 0.5x)
@@ -105,7 +106,7 @@ Create a token at https://prismgridapi.com/keys (pick the tier that contains you
 ## Key concepts
 
 - **Tier binding**: a token is bound to one of 16 tiers at creation and can only call models in that tier. "No available channel" almost always means tier mismatch, not a bug.
-- **Prices**: catalog values are official base prices (USD / 1M tokens). What you pay = base × your tier's multiplier. Some models use time-based peak/off-peak rates (marked `*`). Console logs are authoritative.
+- **Prices**: catalog values are official base prices per 1M tokens, shown in the console's nominal "$" unit. **The actual charge is the same number in CNY (元), 1:1 — no FX conversion** (`$10.00` shown = 10 元 paid). What you pay = base × your tier's multiplier. Some models use time-based peak/off-peak rates (marked `*`). Console logs are authoritative.
 - **Protocols**: OpenAI-compatible base `https://prismgridapi.com/v1`; Anthropic native base `https://prismgridapi.com` (no `/v1`, header `x-api-key` + `anthropic-version: 2023-06-01`); Gemini native `/v1beta` with `x-goog-api-key`.
 
 ## Safety & resilience

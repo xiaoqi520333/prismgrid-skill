@@ -318,7 +318,8 @@ def load_catalog(args):
 def parse_expr_tiers(expr):
     """Extract tier("name", p * X + c * Y + cr * Z + cc * W + cc1h * V) segments.
 
-    Coefficients are official list prices in USD per 1M tokens.
+    Coefficients are official list prices per 1M tokens in console "$" units
+    (the console displays "$" but charges the same number in CNY, 1:1).
     """
     tiers = {}
     for name, body in re.findall(r'tier\(\s*"([^"]+)"\s*,([^)]*)\)', expr or ""):
@@ -336,7 +337,7 @@ def parse_expr_tiers(expr):
 
 
 def pricing_of(m):
-    """Return {'mode', 'tiers': {name: prices}, 'note'} with base (official) USD/1M prices."""
+    """Return {'mode', 'tiers': {name: prices}, 'note'} with base (official) prices per 1M tokens in console "$" units (charged 1:1 in CNY)."""
     if m.get("quota_type") == 1:
         return {"mode": "per_call", "tiers": {}, "price": float(m.get("model_price") or 0.0), "note": ""}
     expr = m.get("billing_expr")
@@ -500,8 +501,10 @@ def cmd_models(args):
                                "PRISMGRID_API_KEY is set but /v1/models failed (%s); showing the public catalog only." % (err or ("HTTP %s" % st))))
 
     print(L("PrismGrid 模型目录 — 来源: %s" % source, "PrismGrid model catalog - source: %s" % source))
-    print(L("共 %d 款模型，%d 个分档。价格单位: USD / 1M tokens。" % (total, len(gr)),
-            "%d models, %d tiers. Prices in USD per 1M tokens." % (total, len(gr))))
+    print(L("共 %d 款模型，%d 个分档。价格单位: 控制台 \"$\" / 1M tokens。" % (total, len(gr)),
+            "%d models, %d tiers. Prices per 1M tokens in console \"$\" units." % (total, len(gr))))
+    print(L("注意: \"$\" 是控制台的名义展示单位，实际按相同数字以人民币（元）扣费，1:1、无汇率换算（显示 $10.00 即实付 10 元）。",
+            "Note: \"$\" is the console's nominal display unit; the actual charge is the same number in CNY (元), 1:1, no FX conversion ($10.00 shown = 10 元 paid)."))
     print(L("base = 官方原价；实付 = base × 分档倍率（令牌绑定一个分档）。带 * 的模型按峰谷时段自动计价。",
             "base = official list price; you pay base x your tier's multiplier (a token is bound to one tier). * = time-based peak/off-peak pricing."))
     if not gr:
@@ -555,8 +558,10 @@ def cmd_compare(args):
         infos.append(model_row(m, payload))
     a, b = infos
     print(L("PrismGrid 模型对比 — 来源: %s" % source, "PrismGrid model comparison - source: %s" % source))
-    print(L("价格单位: USD / 1M tokens。base = 官方原价；实付 = base × 分档倍率。",
-            "Prices in USD per 1M tokens. base = official list price; you pay base x tier multiplier."))
+    print(L("价格单位: 控制台 \"$\" / 1M tokens。base = 官方原价；实付 = base × 分档倍率。",
+            "Prices per 1M tokens in console \"$\" units. base = official list price; you pay base x tier multiplier."))
+    print(L("注意: \"$\" 是控制台的名义展示单位，实际按相同数字以人民币（元）扣费，1:1、无汇率换算（显示 $10.00 即实付 10 元）。",
+            "Note: \"$\" is the console's nominal display unit; the actual charge is the same number in CNY (元), 1:1, no FX conversion ($10.00 shown = 10 元 paid)."))
     print()
     w = 30
     print(pad("", 26) + pad(a["name"], w) + b["name"])

@@ -81,15 +81,18 @@ python scripts/prismgrid.py troubleshoot --status <状态码> [--message 错误�
 `models --limit 5` 真实输出（节选）：
 
 ```text
-PrismGrid model catalog - source: live GET /api/pricing (urllib, 974 ms)
-57 models, 16 tiers. Prices in USD per 1M tokens.
-base = official list price; you pay base x your tier's multiplier (a token is bound to one tier).
+PrismGrid model catalog - source: live GET /api/pricing (urllib, 1071 ms)
+57 models, 16 tiers. Prices per 1M tokens in console "$" units.
+Note: "$" is the console's nominal display unit; the actual charge is the same number in CNY (元), 1:1, no FX conversion ($10.00 shown = 10 元 paid).
+base = official list price; you pay base x your tier's multiplier (a token is bound to one tier). * = time-based peak/off-peak pricing.
 
 MODEL                             PROTOCOLS           BASE IN/OUT         FROM (cheapest tier)
 claude-fable-5                    anthropic,openai    $10.00 / $50.00     $5.00 / $25.00 (Claude-专业版 0.5x)
 claude-haiku-4-5                  anthropic,openai    $1.00 / $5.00       $0.15 / $0.75 (Claude-轻享版 0.15x)
 ...
 ```
+
+> 价格说明：控制台展示的「$」只是名义单位，实际按**相同数字**以人民币（元）扣费，1:1、无汇率换算——显示 `$10.00` 即实付 10 元。
 
 未设置令牌时 `doctor` 会干净地失败（退出码 2），并给出注入令牌的具体命令：
 
@@ -105,7 +108,7 @@ Create a token at https://prismgridapi.com/keys (pick the tier that contains you
 ## 关键概念
 
 - **分档绑定**：令牌创建时绑定 16 档之一，只能调用该分档内的模型。「当前分组下无可用渠道」几乎都是分档不匹配，不是代码 bug。
-- **价格**：目录价格为官方原价（USD / 1M tokens），实付 = 原价 × 分档倍率；部分模型按峰谷时段自动计价（标 `*`）。最终扣费以控制台日志为准。
+- **价格**：目录价格为官方原价（每 1M tokens，按控制台名义单位「$」展示）。**实际按相同数字以人民币（元）扣费，1:1、无汇率换算**——显示 `$10.00` 即实付 10 元。实付 = 原价 × 分档倍率；部分模型按峰谷时段自动计价（标 `*`）。最终扣费以控制台日志为准。
 - **协议**：OpenAI 兼容 Base URL `https://prismgridapi.com/v1`；Anthropic 原生 Base URL `https://prismgridapi.com`（不带 `/v1`，请求头 `x-api-key` + `anthropic-version: 2023-06-01`）；Gemini 原生 `/v1beta`，请求头 `x-goog-api-key`。
 
 ## 安全与容错
